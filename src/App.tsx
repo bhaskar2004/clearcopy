@@ -25,7 +25,7 @@ const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`
 const isPreviewable = (e: FileEntry) =>
   e.category === 'image' || e.category === 'video' || e.category === 'audio' || e.ext === 'pdf' || TEXT_EXT.has(e.ext)
 
-const btn = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40'
+const btn = 'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-40'
 const primary = `${btn} bg-ink text-white hover:bg-ink/85`
 const ghost = `${btn} border border-line bg-white hover:bg-neutral-50`
 const hasFSA = typeof window !== 'undefined' && 'showDirectoryPicker' in window
@@ -368,7 +368,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-paper lg:h-screen lg:overflow-hidden">
       {/* Desktop Titlebar */}
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4">
+      <header className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-line bg-white px-3 sm:px-4">
         <div className="flex items-center gap-3">
           <button className="flex items-center gap-2 text-sm font-extrabold tracking-tight" onClick={() => phase !== 'scan' && setPhase('home')}>
             <span className="grid size-7 place-items-center rounded-lg bg-ink text-white"><Copy size={14} /></span>
@@ -377,7 +377,7 @@ export default function App() {
           {last && phase !== 'scan' && (
             <nav className="flex items-center rounded-lg border border-line bg-paper p-0.5 text-xs font-semibold" aria-label="Workspace views">
               <button onClick={() => setPhase('home')} className={`rounded-md px-2.5 py-1 transition ${phase === 'home' ? 'bg-white text-ink shadow-xs' : 'text-mute hover:text-ink'}`}>Setup</button>
-              <button onClick={() => setPhase('results')} className={`rounded-md px-2.5 py-1 transition ${phase === 'results' ? 'bg-white text-ink shadow-xs' : 'text-mute hover:text-ink'}`}>Results ({groups.length})</button>
+              <button onClick={() => setPhase('results')} className={`rounded-md px-2.5 py-1 transition ${phase === 'results' ? 'bg-white text-ink shadow-xs' : 'text-mute hover:text-ink'}`}>Results <span className="hidden sm:inline">({groups.length})</span></button>
             </nav>
           )}
         </div>
@@ -401,8 +401,10 @@ export default function App() {
             <button
               onClick={async () => { await installPrompt.prompt(); setInstallPrompt(null) }}
               className={`${ghost} !px-2.5 !py-1.5`}
+              aria-label="Install app"
+              title="Install app"
             >
-              <Download size={14} />Install app
+              <Download size={14} /><span className="hidden sm:inline">Install app</span>
             </button>
           )}
           <span className="hidden items-center gap-1.5 text-xs font-medium text-mute md:flex"><ShieldCheck size={14} className="text-accent" />100% local</span>
@@ -412,7 +414,7 @@ export default function App() {
       {/* Main Split-Pane Workspace */}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Left Sidebar: Scope, Options & Results Filters */}
-        <aside className={`cc-scroll shrink-0 border-b border-line bg-white lg:w-[300px] lg:overflow-y-auto lg:border-b-0 lg:border-r ${phase === 'scan' ? 'pointer-events-none opacity-55' : ''}`}>
+        <aside className={`cc-scroll hidden shrink-0 border-b border-line bg-white lg:block lg:w-[300px] lg:overflow-y-auto lg:border-b-0 lg:border-r ${phase === 'scan' ? 'pointer-events-none opacity-55' : ''}`}>
           <div className="space-y-5 p-4">
             {/* Folders */}
             <section>
@@ -442,7 +444,6 @@ export default function App() {
                 <button className={`${primary} flex-1`} onClick={pickFolder}><Folder size={14} />{roots.length ? 'Add folder' : 'Choose folder'}</button>
                 {hasFSA && <button className={ghost} onClick={() => fallbackInput.current?.click()} title="Read-only picker (works on Downloads)">Read-only</button>}
               </div>
-              <input ref={fallbackInput} type="file" className="hidden" multiple onChange={e => onFallback(e.target.files)} {...({ webkitdirectory: '' } as any)} />
             </section>
 
             {/* Scan Options */}
@@ -524,6 +525,7 @@ export default function App() {
             )}
           </div>
         </aside>
+        <input ref={fallbackInput} type="file" className="hidden" multiple onChange={e => onFallback(e.target.files)} {...({ webkitdirectory: '' } as any)} />
 
         {/* Center Main Pane */}
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -535,29 +537,71 @@ export default function App() {
           )}
 
           {phase === 'home' && (
-            <div className="cc-scroll flex-1 overflow-y-auto p-6 lg:p-8">
+            <div className="cc-scroll flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
               <div className="mx-auto max-w-3xl">
-                <h1 className="text-3xl font-extrabold tracking-tight lg:text-4xl">Find the copies you don’t need.</h1>
-                <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-mute">
+                <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">Find the copies you don’t need.</h1>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mute sm:mt-2.5">
                   Compare multiple folders locally for bit-exact duplicates, copy-named pairs like <code className="font-mono text-ink">hi(1).jpeg</code>, and visually similar photos. Review everything side-by-side before removing a single file.
                 </p>
 
                 <div
                   onDragOver={e => { e.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={onDrop}
-                  className={`bg-dots mt-6 rounded-2xl border-2 border-dashed p-10 text-center transition ${dragging ? 'border-ink bg-white ring-4 ring-ink/5 shadow-sm' : 'border-neutral-300 bg-white/85 hover:border-neutral-400'}`}
+                  className={`bg-dots mt-5 rounded-2xl border-2 border-dashed p-5 text-center transition sm:mt-6 sm:p-10 ${dragging ? 'border-ink bg-white ring-4 ring-ink/5 shadow-sm' : 'border-neutral-300 bg-white/85 hover:border-neutral-400'}`}
                 >
-                  <div className={`mx-auto mb-3 grid size-12 place-items-center rounded-xl border border-line bg-white shadow-xs transition ${dragging ? 'scale-105' : ''}`}>
+                  <div className={`mx-auto mb-3 grid size-11 place-items-center rounded-xl border border-line bg-white shadow-xs transition sm:size-12 ${dragging ? 'scale-105' : ''}`}>
                     <FolderPlus className="text-ink" size={22} strokeWidth={1.75} />
                   </div>
-                  <p className="text-sm font-semibold">Drop folders anywhere here</p>
-                  <p className="mb-4 mt-1 text-xs text-mute">Add multiple folders to find duplicates across them, or pick from the sidebar.</p>
-                  <div className="flex flex-wrap justify-center gap-2">
+                  <p className="text-sm font-semibold">{roots.length ? `${roots.length} folder${roots.length === 1 ? '' : 's'} ready to scan` : 'Choose a folder to get started'}</p>
+                  <p className="mb-4 mt-1 text-xs text-mute">Drop folders here or choose them from your device. Everything is scanned locally.</p>
+                  <div className="hidden flex-wrap justify-center gap-2 lg:flex">
                     <button className={primary} onClick={pickFolder}><Folder size={15} />{roots.length ? 'Add another folder' : 'Choose folder'}</button>
                     {hasFSA && <button className={ghost} onClick={() => fallbackInput.current?.click()}>Scan read-only</button>}
                   </div>
+                  <div className="space-y-2 text-left lg:hidden">
+                    {roots.length > 0 && (
+                      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                        {roots.map((r, i) => (
+                          <li key={`${r.name}-${i}`} className="flex min-h-11 items-center gap-2 px-3 text-xs">
+                            <Folder size={14} className="shrink-0 text-mute" />
+                            <span className="min-w-0 flex-1 truncate font-semibold">{r.name}</span>
+                            <span className="shrink-0 text-[10px] text-mute">{r.files ? 'Read-only' : 'Can delete'}</span>
+                            <button aria-label={`Remove ${r.name}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-mute hover:bg-paper" onClick={() => setRoots(roots.filter((_, j) => j !== i))}><X size={15} /></button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button className={roots.length ? ghost : primary} onClick={pickFolder}><Folder size={15} />{roots.length ? 'Add folder' : 'Choose folder'}</button>
+                      {hasFSA && <button className={ghost} onClick={() => fallbackInput.current?.click()}>Read-only</button>}
+                    </div>
+                    <button className={`${primary} w-full !py-2.5`} disabled={!roots.length} onClick={start}>
+                      <ScanSearch size={15} />{last ? 'Rescan folders' : 'Start scan'}
+                    </button>
+                  </div>
                 </div>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                <details className="mt-4 rounded-xl border border-line bg-white p-3.5 lg:hidden">
+                  <summary className="cursor-pointer text-xs font-semibold">Advanced scan options</summary>
+                  <div className="mt-3 space-y-3">
+                    <label className="block text-xs font-semibold">Skip folders
+                      <input value={exDirs} onChange={e => setExDirs(e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-line bg-paper/40 px-3 text-sm font-normal" placeholder="node_modules, .git" />
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="block text-xs font-semibold">Skip file types
+                        <input value={exExts} onChange={e => setExExts(e.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-line bg-paper/40 px-3 text-sm font-normal" placeholder="tmp, log" />
+                      </label>
+                      <label className="block text-xs font-semibold">Minimum size
+                        <select value={minSize} onChange={e => setMinSize(Number(e.target.value))} className="mt-1 min-h-10 w-full rounded-lg border border-line bg-white px-2.5 text-sm font-normal">
+                          {MIN_SIZES.map(([label, bytes]) => <option key={bytes} value={bytes}>{label}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-xs"><input type="checkbox" checked={matchCopyNames} onChange={e => setMatchCopyNames(e.target.checked)} className="size-4 accent-black" /><span>Find copy-named files</span></label>
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-xs"><input type="checkbox" checked={matchVisual} onChange={e => setMatchVisual(e.target.checked)} className="size-4 accent-black" /><span>Find visually similar photos</span></label>
+                  </div>
+                </details>
+
+                <div className="mt-5 hidden gap-3 lg:grid lg:grid-cols-3">
                   {[
                     ['1. Add folders', 'Combine folders like Photos and Backup to catch cross-folder copies.'],
                     ['2. Fast local scan', 'Size grouping + head/tail pre-hashing + Web Worker SHA-256 & photo dHash.'],
@@ -571,11 +615,11 @@ export default function App() {
                 </div>
 
                 {hasFSA ? (
-                  <p className="mt-4 rounded-xl border border-line bg-white p-3.5 text-xs leading-relaxed text-mute">
+                  <p className="mt-4 hidden rounded-xl border border-line bg-white p-3.5 text-xs leading-relaxed text-mute sm:block">
                     Browsers block full access on top-level folders like <b>Downloads</b>, <b>Desktop</b>, or <b>Documents</b> (“contains system files”). Pick a subfolder inside Downloads for direct deletion, or click <b>Scan read-only</b> to scan Downloads and export cleanup paths or an <code className="font-mono text-ink">rm</code> command.
                   </p>
                 ) : (
-                  <p className="mt-4 rounded-xl border border-line bg-white p-3.5 text-xs leading-relaxed text-mute">
+                  <p className="mt-4 hidden rounded-xl border border-line bg-white p-3.5 text-xs leading-relaxed text-mute sm:block">
                     This browser runs in read-only mode: you can scan and inspect duplicates, then copy paths to remove them yourself. Use Chrome, Edge or Brave for direct in-app deletion and PWA install.
                   </p>
                 )}
@@ -592,38 +636,56 @@ export default function App() {
           {phase === 'results' && (
             <>
               {/* Desktop Workspace Toolbar */}
-              <div className="flex flex-wrap items-center gap-2 border-b border-line bg-white px-4 py-2.5">
-                <div className="relative min-w-48 flex-1">
+              <div className="grid grid-cols-2 items-center gap-2 border-b border-line bg-white px-3 py-2.5 sm:flex sm:px-4">
+                <div className="relative col-span-2 min-w-0 sm:min-w-48 sm:flex-1">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-mute" />
                   <input
                     ref={searchRef}
                     value={q}
                     onChange={e => setQ(e.target.value)}
                     placeholder="Search names or paths  (/)"
-                    className="w-full rounded-lg border border-line bg-paper/50 py-1.5 pl-8 pr-3 text-xs focus:bg-white"
+                    className="min-h-10 w-full rounded-lg border border-line bg-paper/50 py-1.5 pl-8 pr-3 text-sm focus:bg-white sm:text-xs"
                   />
                 </div>
-                <select value={sort} onChange={e => setSort(e.target.value as Sort)} className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium" aria-label="Sort groups">
+                <select value={sort} onChange={e => setSort(e.target.value as Sort)} className="min-h-10 min-w-0 rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium" aria-label="Sort groups">
                   <option value="size">Largest savings</option><option value="name">File name</option><option value="date">Newest</option><option value="folder">Folder</option>
                 </select>
-                <div className="flex items-center rounded-lg border border-line bg-white p-0.5">
-                  <select value={keepRule} onChange={e => setKeepRule(e.target.value as KeepRule)} className="rounded-md bg-transparent px-2 py-1 text-xs font-medium focus:outline-none" aria-label="Keep rule">
+                <div className="col-span-2 flex min-w-0 items-center rounded-lg border border-line bg-white p-0.5 sm:col-span-1">
+                  <select value={keepRule} onChange={e => setKeepRule(e.target.value as KeepRule)} className="min-h-9 min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-xs font-medium focus:outline-none" aria-label="Keep rule">
                     <option value="suggested">Keep: Suggested</option>
                     <option value="largest">Keep: Largest</option>
                     <option value="newest">Keep: Newest</option>
                     <option value="oldest">Keep: Oldest</option>
                   </select>
-                  <button className="inline-flex items-center gap-1 rounded-md bg-ink px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-ink/85" onClick={() => applyKeepRule(view, keepRule)}>
+                  <button className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-md bg-ink px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-ink/85" onClick={() => applyKeepRule(view, keepRule)}>
                     <Sparkles size={12} />Select extras
                   </button>
                 </div>
                 {visibleGroups.length > 0 && (
-                  <button className={ghost} onClick={toggleAllVisible}><ChevronsUpDown size={13} />{allVisibleOpen ? 'Collapse' : 'Expand'}</button>
+                  <button className={`${ghost} col-span-2 sm:col-span-1`} onClick={toggleAllVisible}><ChevronsUpDown size={13} />{allVisibleOpen ? 'Collapse' : 'Expand'}</button>
                 )}
               </div>
 
+              {groups.length > 0 && (
+                <div className="cc-scroll space-y-2 overflow-x-auto border-b border-line bg-white px-3 py-2.5 lg:hidden">
+                  {kindTypes > 1 && <div className="flex w-max gap-1.5">
+                    {([
+                      ['all', 'All matches', groups.length], ['exact', 'Exact', exactCount], ['name', 'Copy names', nameCount], ['visual', 'Similar photos', visualCount],
+                    ] as [MatchKind | 'all', string, number][]).filter(([, , n]) => n > 0).map(([k, label, n]) => (
+                      <button key={k} onClick={() => setKind(k)} className={`min-h-9 whitespace-nowrap rounded-full border px-3 text-xs font-semibold ${kind === k ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink'}`}>{label} <span className="opacity-70">{n}</span></button>
+                    ))}
+                  </div>}
+                  <div className="flex w-max gap-1.5">
+                    <button onClick={() => setCat('all')} className={`min-h-9 whitespace-nowrap rounded-full border px-3 text-xs font-semibold ${cat === 'all' ? 'border-ink bg-ink text-white' : 'border-line bg-white'}`}>All types</button>
+                    {CATEGORIES.filter(c => catCounts.has(c)).map(c => (
+                      <button key={c} onClick={() => setCat(c)} className={`min-h-9 whitespace-nowrap rounded-full border px-3 text-xs font-semibold capitalize ${cat === c ? 'border-ink bg-ink text-white' : 'border-line bg-white'}`}>{c} <span className="opacity-70">{catCounts.get(c)}</span></button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Group List */}
-              <div className="cc-scroll flex-1 overflow-y-auto p-4">
+              <div className="cc-scroll flex-1 overflow-y-auto p-3 sm:p-4">
                 {groups.length === 0 ? (
                   <div className="mx-auto mt-10 max-w-md rounded-2xl border border-line bg-white p-12 text-center">
                     <Check className="mx-auto mb-3 text-accent" />
@@ -761,7 +823,7 @@ export default function App() {
       </div>
 
       {/* Bottom Desktop Status & Action Bar */}
-      <footer className="flex h-11 shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-4 text-xs">
+      <footer className="sticky bottom-0 z-20 flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-2 border-t border-line bg-white/95 px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-xs backdrop-blur lg:static lg:h-11 lg:min-h-0 lg:flex-nowrap lg:px-4 lg:py-0">
         <div className="flex min-w-0 items-center gap-3 text-mute">
           {phase === 'scan' ? (
             <span className="truncate font-mono">Scanning {prog.folder || '…'}</span>
@@ -774,7 +836,7 @@ export default function App() {
           )}
         </div>
         {phase === 'results' && sel.size > 0 && (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto">
             <span className="hidden sm:inline"><b>{sel.size}</b> selected (<span className="font-mono">{fmtBytes(chosenBytes)}</span>)</span>
             <button className={`${ghost} !py-1`} onClick={() => setSel(new Set())}>Clear</button>
             <button className={`${primary} !py-1`} onClick={() => setConfirm(true)}><Trash2 size={13} />Review & delete</button>
@@ -783,7 +845,7 @@ export default function App() {
       </footer>
 
       {toast && (
-        <div role="status" aria-live="polite" className="pop fixed bottom-14 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-white shadow-lg">
+        <div role="status" aria-live="polite" className="pop fixed bottom-20 right-3 z-50 flex max-w-[calc(100vw-1.5rem)] items-center gap-2.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-white shadow-lg sm:bottom-14 sm:right-5">
           <Check size={14} className="text-accent" />
           <span>{toast}</span>
           <button aria-label="Dismiss notification" className="ml-1 rounded p-0.5 text-white/70 hover:text-white" onClick={() => setToast('')}><X size={13} /></button>
@@ -946,7 +1008,7 @@ function ScanView({ p, paused, showVisual, onPause, onCancel }: {
     : p.phase === 'visual' ? 'Checking visual similarity'
     : 'Comparing file contents'
   return (
-    <section className="w-full max-w-xl rounded-2xl border border-line bg-white p-7 shadow-xs">
+    <section className="w-full max-w-xl rounded-2xl border border-line bg-white p-5 shadow-xs sm:p-7">
       <h1 className="text-xl font-extrabold">{heading}</h1>
       <p className="mt-1 truncate font-mono text-xs text-mute">{p.folder || '…'}</p>
 
