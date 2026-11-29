@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  --ink: 10 10 10;
+  --paper: 247 247 246;
+  --line: 229 229 227;
+  --mute: 115 115 112;
+  --accent: 6 193 103;
+  --danger: 205 40 40;
+}
+@theme inline {
+  --color-ink: rgb(var(--ink));
+  --color-paper: rgb(var(--paper));
+  --color-line: rgb(var(--line));
+  --color-mute: rgb(var(--mute));
+  --color-accent: rgb(var(--accent));
+  --color-danger: rgb(var(--danger));
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+
+/* Subtle surface texture for dropzone */
+.bg-dots {
+  background-image: radial-gradient(rgb(var(--ink) / 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Native modal <dialog> popups */
+dialog.cc-dialog {
+  margin: auto;
+  border: 1px solid rgb(var(--line));
+  border-radius: 1.25rem;
+  background: #fff;
+  color: rgb(var(--ink));
+  padding: 0;
+  box-shadow: 0 24px 60px -16px rgb(var(--ink) / 0.24), 0 8px 24px -8px rgb(var(--ink) / 0.1);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cc-dialog { transform: translateY(8px) scale(0.97); }
+}
+dialog.cc-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  @starting-style { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cc-dialog[open] {
+    transform: none;
+    @starting-style { transform: translateY(8px) scale(0.97); }
+  }
+}
+dialog.cc-dialog:modal { overscroll-behavior: contain; }
+dialog.cc-dialog::backdrop {
+  background-color: rgb(var(--ink) / 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.2s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+dialog.cc-dialog[open]::backdrop {
+  background-color: rgb(var(--ink) / 0.45);
+  backdrop-filter: blur(4px);
+  @starting-style {
+    background-color: rgb(var(--ink) / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Thin scrollbars inside popups and lists */
+.cc-scroll { scrollbar-width: thin; scrollbar-color: rgb(var(--ink) / 0.18) transparent; }
+.cc-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.cc-scroll::-webkit-scrollbar-thumb { background: rgb(var(--ink) / 0.18); border-radius: 9999px; }
+
+@keyframes bar { 0% { transform: translateX(-100%) } 100% { transform: translateX(250%) } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98) } to { opacity: 1; transform: none } }
+.pop { animation: pop .18s ease-out }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.cc-dialog, dialog.cc-dialog::backdrop { transition-duration: 0.08s; }
+  .pop, * { animation: none !important; }
+}
